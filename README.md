@@ -10,7 +10,7 @@ Riduci WAV e foto per allegarli a Discord. Non servono account per Piccolo. La c
 
 1. Estrai tutto lo ZIP e avvia `Piccolo.exe`. Lascia la DLL nella stessa cartella. L’app è portatile e non firmata.
 2. Trascina un file da Esplora file sopra Discord. Quando compare il riquadro viola, rilascia il file al suo interno.
-3. Attendi **Copiato**, fai clic nella chat e premi **Ctrl+V**. Controlla l’allegato prima di inviarlo.
+3. Lascia aperta la chat e rilascia i tasti. Piccolo prova a incollare i file nella bozza. Se manca l’anteprima, fai clic nella chat e premi **Ctrl+V**. Controlla la destinazione e l’allegato prima di premere Invio.
 
 Tieni premuto **Maiusc** per saltare Piccolo. Se il riquadro non compare, fai doppio clic sull’icona vicino all’orologio per scegliere un file. Per i WAV grandi l’app Windows crea MP3 con perdita. Per provare prima FLAC usa il sito. [Formati, appunti e file temporanei](windows/README.md).
 
@@ -33,7 +33,11 @@ Trascina un WAV o una foto sopra 20 MB su una chat di discord.com. L’estension
 
 ## App macOS
 
-Il [progetto Swift](mac/README.md) include un riquadro di rilascio per Discord desktop e copia i file negli appunti. Richiede FFmpeg per i WAV grandi.
+**[Scarica Piccolo per macOS 13+ (Intel e Apple Silicon)](https://github.com/simiriva95/piccolo/releases/latest/download/Piccolo-macOS.zip)**
+
+Estrai lo ZIP, sposta Piccolo in Applicazioni e aprilo. Il pacchetto non è notarizzato. Per i WAV grandi occorre FFmpeg (`brew install ffmpeg`). Trascina dal Finder sopra Discord e rilascia nel riquadro viola. Per l’incolla automatico abilita Piccolo in **Impostazioni di Sistema → Privacy e sicurezza → Accessibilità**. Se manca l’anteprima usa **⌘V**. [Istruzioni macOS](mac/README.md).
+
+Su entrambi i sistemi il rilascio nel riquadro viola sostituisce gli appunti e tenta una sola volta di incollare nella finestra di Discord. Piccolo confronta la finestra e il titolo, non conosce l’identificativo della chat. Due chat con lo stesso titolo possono quindi risultare indistinguibili. La selezione manuale si limita a copiare i file. Piccolo non preme mai Invio.
 
 ## Sviluppo
 

@@ -61,9 +61,9 @@ final class Piccolo: NSObject, NSApplicationDelegate {
         }
         reveal.isEnabled = false
         copyButton.isEnabled = false
-        discordDrop = DiscordDrop { [weak self] files in
+        discordDrop = DiscordDrop { [weak self] files, paste in
             self?.window.orderFrontRegardless()
-            self?.prepare(files)
+            self?.prepare(files, paste: paste)
         }
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
@@ -88,12 +88,18 @@ final class Piccolo: NSObject, NSApplicationDelegate {
         }
     }
     @objc func showFiles() { NSWorkspace.shared.activateFileViewerSelecting(ready) }
-    @objc func copyFiles() {
+    @objc func copyFiles() { _ = copyReady() }
+    func copyReady() -> Int? {
         let board = NSPasteboard.general
         board.clearContents()
-        heading.stringValue = board.writeObjects(ready as [NSURL]) ? "Copiato · ⌘V in Discord" : "Usa Mostra nel Finder"
+        guard board.writeObjects(ready as [NSURL]) else {
+            heading.stringValue = "Usa Mostra nel Finder"
+            return nil
+        }
+        heading.stringValue = "Copiato · ⌘V in Discord"
+        return board.changeCount
     }
-    func prepare(_ files: [URL]) {
+    func prepare(_ files: [URL], paste: DiscordPaste? = nil) {
         guard !drop.busy, !files.isEmpty else { return }
         drop.busy = true
         discordDrop?.busy = true
@@ -110,12 +116,15 @@ final class Piccolo: NSObject, NSApplicationDelegate {
                 let size = String(format: "%.2f MB", Double(sizes.max() ?? 0) / 1e6)
                 DispatchQueue.main.async {
                     self.ready = results
-                    self.drop.busy = false
-                    self.discordDrop?.busy = false
                     self.copyButton.isEnabled = true
                     self.reveal.isEnabled = true
                     self.detail.stringValue = "\(size)\n\(label)"
-                    self.copyFiles()
+                    let change = self.copyReady()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + (paste == nil ? 0 : 0.2)) {
+                        defer { self.drop.busy = false; self.discordDrop?.busy = false }
+                        guard let paste, let change, paste.paste(change: change) else { return }
+                        self.heading.stringValue = "Controlla la bozza in Discord"
+                    }
                 }
             } catch {
                 DispatchQueue.main.async {

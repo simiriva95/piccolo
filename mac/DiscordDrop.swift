@@ -7,9 +7,10 @@ final class DiscordDrop {
     private var previousChange = NSPasteboard(name: .drag).changeCount
     private var draggingFiles = false
     private var wasPressed = false
+    private var destination: (pid_t, CGRect)?
     var busy = false
 
-    init(receive: @escaping ([URL]) -> Void) {
+    init(receive: @escaping ([URL], DiscordPaste?) -> Void) {
         let rect = NSRect(x: 0, y: 0, width: 290, height: 100)
         panel = NSPanel(contentRect: rect, styleMask: [.borderless, .nonactivatingPanel],
                         backing: .buffered, defer: false)
@@ -26,7 +27,9 @@ final class DiscordDrop {
         target.registerForDraggedTypes([.fileURL])
         target.receive = { [weak self] files in
             self?.panel.orderOut(nil)
-            receive(files)
+            let paste = self?.destination.flatMap { DiscordPaste.begin(pid: $0.0, frame: $0.1) }
+            self?.destination = nil
+            receive(files, paste)
         }
         let label = NSTextField(labelWithString: "Rilascia per comprimere")
         let subtitle = NSTextField(labelWithString: "Piccolo  ·  ⌥ per saltare")
@@ -40,15 +43,15 @@ final class DiscordDrop {
         timer = Timer.scheduledTimer(withTimeInterval: 0.08, repeats: true) { [weak self] _ in self?.update() }
     }
 
-    static func isDiscord(at point: CGPoint, windows: [[String: Any]], owners: Set<pid_t>) -> Bool {
+    static func discordWindow(at point: CGPoint, windows: [[String: Any]], owners: Set<pid_t>) -> (pid_t, CGRect)? {
         for window in windows {
             guard window[kCGWindowLayer as String] as? Int == 0,
                   let bounds = window[kCGWindowBounds as String] as? NSDictionary,
                   let frame = CGRect(dictionaryRepresentation: bounds), frame.contains(point),
                   let pid = window[kCGWindowOwnerPID as String] as? pid_t else { continue }
-            return owners.contains(pid)
+            return owners.contains(pid) ? (pid, frame) : nil
         }
-        return false
+        return nil
     }
 
     private func update() {
@@ -82,10 +85,11 @@ final class DiscordDrop {
         })
         guard !owners.isEmpty, let top = NSScreen.screens.first?.frame.maxY,
               let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], 0) as? [[String: Any]],
-              Self.isDiscord(at: CGPoint(x: mouse.x, y: top - mouse.y), windows: windows, owners: owners) else {
+              let match = Self.discordWindow(at: CGPoint(x: mouse.x, y: top - mouse.y), windows: windows, owners: owners) else {
             if panel.isVisible { panel.orderOut(nil) }
             return
         }
+        destination = match
         panel.setFrameOrigin(NSPoint(x: mouse.x - panel.frame.width/2, y: mouse.y - panel.frame.height/2))
         panel.orderFrontRegardless()
     }
