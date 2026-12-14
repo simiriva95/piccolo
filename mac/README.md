@@ -2,6 +2,8 @@
 
 [Scarica lo ZIP per macOS 13 o successivo](https://github.com/simiriva95/piccolo/releases/latest/download/Piccolo-macOS.zip), estrailo e sposta Piccolo in Applicazioni. È un’app universale con firma locale, senza notarizzazione Apple. Per i WAV grandi serve FFmpeg con libmp3lame (`brew install ffmpeg`).
 
+Per l’avvio automatico scegli **Piccolo → Avvia con Discord** nella barra dei menu. Il comando registra un agente per il tuo utente in `~/Library/LaunchAgents/local.piccolo.discord.start.plist`. L’agente ascolta le notifiche locali di avvio e attivazione di Discord, PTB e Canary. Parte anche al login e controlla se Discord è già aperto. Piccolo si avvia in background e resta disponibile dopo la chiusura di Discord. Per fermare e rimuovere l’agente togli la spunta, anche prima di spostare o disinstallare Piccolo.
+
 Trascina dal Finder sulla chat Discord e rilascia nel riquadro viola. Per incollare nella bozza Piccolo richiede il permesso **Impostazioni di Sistema → Privacy e sicurezza → Accessibilità**. Al primo rilascio senza permesso incolla manualmente con **⌘V**. Lascia aperta la stessa chat e rilascia i tasti. Piccolo verifica finestra e titolo, senza distinguere chat con lo stesso titolo. Se manca l’anteprima, usa **⌘V**. Controlla sempre la bozza prima di premere Invio.
 
 Trascina sulla finestra uno o più file locali oppure premi **Scegli**. Al termine Piccolo sostituisce gli appunti con i file pronti. Incolla con ⌘V nella chat e verifica gli allegati prima di inviare. Se il client non accetta l’incolla, usa **Mostra nel Finder** e trascina la selezione nella chat. Tieni premuto ⌥ per nascondere il riquadro e passare il file direttamente a Discord. Se il riquadro non appare, usa la finestra principale.

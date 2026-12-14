@@ -65,8 +65,10 @@ final class Piccolo: NSObject, NSApplicationDelegate {
             self?.window.orderFrontRegardless()
             self?.prepare(files, paste: paste)
         }
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        if !CommandLine.arguments.contains("--from-discord") {
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+        }
         let fm = FileManager.default
         for url in (try? fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.creationDateKey])) ?? [] {
             if UUID(uuidString: url.lastPathComponent) != nil,
@@ -79,6 +81,12 @@ final class Piccolo: NSObject, NSApplicationDelegate {
         window.makeKeyAndOrderFront(nil)
         return true
     }
+    @objc func toggleStartup(_ sender: NSMenuItem) {
+        do { try Startup.set(!Startup.enabled) }
+        catch { NSAlert(error: error).runModal() }
+        sender.state = Startup.enabled ? .on : .off
+    }
+
     @objc func selectFiles() {
         guard !drop.busy else { return }
         let panel = NSOpenPanel()
@@ -138,6 +146,10 @@ final class Piccolo: NSObject, NSApplicationDelegate {
     }
 }
 
+if CommandLine.arguments.dropFirst() == ["--enable-discord-start"] {
+    do { try Startup.set(true); exit(0) }
+    catch { print(error.localizedDescription); exit(1) }
+}
 let app = NSApplication.shared
 let delegate = Piccolo()
 app.setActivationPolicy(.regular)
@@ -145,6 +157,11 @@ app.delegate = delegate
 let menu = NSMenu()
 let item = menu.addItem(withTitle: "Piccolo", action: nil, keyEquivalent: "")
 item.submenu = NSMenu()
+let startup = NSMenuItem(title: "Avvia con Discord", action: #selector(Piccolo.toggleStartup(_:)), keyEquivalent: "")
+startup.target = delegate
+startup.state = Startup.enabled ? .on : .off
+item.submenu?.addItem(startup)
+item.submenu?.addItem(.separator())
 item.submenu?.addItem(withTitle: "Esci da Piccolo", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 app.mainMenu = menu
 app.run()

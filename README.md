@@ -4,6 +4,12 @@
 
 Riduci WAV e foto per allegarli a Discord. Non servono account per Piccolo. La conversione avviene sul dispositivo, senza caricare i file su un server. Il sito è ospitato su GitHub Pages.
 
+## Avvia con Discord
+
+Apri Piccolo una volta e attiva **Avvia con Discord**. Su Mac trovi la voce nel menu Piccolo in alto a sinistra. Su Windows fai clic destro sull’icona di Piccolo vicino all’orologio. La scelta vale per il tuo utente e resta attiva dopo il riavvio.
+
+Un processo in background attende l’apertura di Discord, Discord PTB o Canary e avvia Piccolo senza portarlo in primo piano. Piccolo resta attivo quando chiudi Discord. Se esci da Piccolo, può riaprirsi quando torni su Discord. Per disattivare l’avvio automatico togli la spunta, anche prima di spostare o disinstallare l’app. Questa opzione riguarda il client desktop. Per Discord Web usa l’estensione.
+
 ## App Discord su Windows
 
 **[Scarica Piccolo per Windows 10 e 11 x64](https://github.com/simiriva95/piccolo/releases/latest/download/Piccolo-Windows-x64.zip)**
