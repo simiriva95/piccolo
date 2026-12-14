@@ -2,6 +2,8 @@
 
 Estrai tutto lo ZIP in una cartella permanente e avvia Piccolo.exe insieme a libmp3lame.64.dll nella stessa cartella. L'app portatile non è firmata digitalmente. Windows potrebbe mostrare un avviso. Non servono privilegi di amministratore. Avvia Discord e Piccolo con lo stesso livello di privilegi.
 
+Per avviare Piccolo insieme a Discord fai clic destro sull’icona di Piccolo vicino all’orologio e spunta **Avvia con Discord**. Un processo in attesa parte all’accesso a Windows e attiva Piccolo quando rileva Discord. Se esci da Piccolo con la spunta attiva, tornerà alla prossima apertura o quando Discord torna in primo piano. Per disattivare la funzione o prima di spostare o aggiornare la cartella, togli la spunta e scegli Esci.
+
 1. Da Esplora file trascina un WAV o una foto sopra l'app Discord, anche PTB o Canary. Attendi il riquadro viola e rilascia al suo interno.
 2. Piccolo prova a portare Discord in primo piano e a incollare automaticamente i file nella bozza. Lascia aperta la stessa chat, rilascia i tasti e verifica l’anteprima. Premi Invio solo quando vuoi inviare.
    Se manca l’allegato, fai clic nella chat e premi Ctrl+V. Piccolo controlla finestra, processo e titolo, ma due chat con titolo uguale non sono distinguibili. La scelta manuale dei file esegue solo la copia.

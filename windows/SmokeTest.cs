@@ -9,6 +9,18 @@ static class SmokeTest
         var folder = Directory.CreateTempSubdirectory("piccolo-test");
         try
         {
+            if (!DiscordStart.ShouldStart(false, false, true, false)
+                || !DiscordStart.ShouldStart(true, false, true, true)
+                || DiscordStart.ShouldStart(true, true, true, true)
+                || DiscordStart.ShouldStart(false, false, false, false))
+                throw new Exception("Avvio con Discord");
+            DiscordStart.Set(true);
+            try
+            {
+                if (!DiscordStart.Enabled) throw new Exception("Registrazione avvio");
+            }
+            finally { DiscordStart.Set(false); }
+            if (DiscordStart.Enabled) throw new Exception("Rimozione avvio");
             string wav = Path.Combine(folder.FullName, "test.wav");
             using (var file = new WaveFileWriter(wav, new WaveFormat(48000, 24, 2)))
             {

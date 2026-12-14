@@ -4,15 +4,28 @@ using System.Runtime.InteropServices;
 
 static class Program
 {
+    static bool endingSession;
     [STAThread]
     static int Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
         if (args is ["--self-test"]) return SmokeTest.Run();
-        using var mutex = new Mutex(true, @"Local\PiccoloDiscord", out bool first);
-        if (!first) { MessageBox.Show("Piccolo è già attivo vicino all’orologio."); return 0; }
-        using var app = new Piccolo();
-        Application.Run(app);
+        bool afterExit = args is ["--after-exit"];
+        bool automatic = afterExit || args is [DiscordStart.Wait];
+        if (automatic && !DiscordStart.WaitForDiscord(afterExit)) return 0;
+        using (var mutex = new Mutex(true, @"Local\PiccoloDiscord", out bool first))
+        {
+            if (!first)
+            {
+                if (!automatic) MessageBox.Show("Piccolo è già attivo vicino all’orologio.");
+                return 0;
+            }
+            Microsoft.Win32.SystemEvents.SessionEnding += (_,_) => endingSession = true;
+            using var app = new Piccolo(automatic);
+            Application.Run(app);
+        }
+        if (DiscordStart.Enabled && !Environment.HasShutdownStarted && !endingSession)
+            Process.Start(new ProcessStartInfo(Environment.ProcessPath!, "--after-exit") { UseShellExecute = false });
         return 0;
     }
 }
@@ -58,11 +71,17 @@ sealed class Piccolo : ApplicationContext
     string[] ready = [];
     static bool Down(Keys key) => GetAsyncKeyState((int)key) < 0;
 
-    public Piccolo()
+    public Piccolo(bool silent)
     {
         var menu = tray.ContextMenuStrip = new ContextMenuStrip();
         menu.Items.Add("Scegli file…", null, (_,_) => Choose());
         menu.Items.Add(automatic);
+        var startup = new ToolStripMenuItem("Avvia con Discord") { Checked = DiscordStart.Enabled };
+        startup.Click += (_,_) => {
+            try { DiscordStart.Set(!startup.Checked); startup.Checked = DiscordStart.Enabled; }
+            catch (Exception error) { MessageBox.Show(error.Message, "Piccolo"); }
+        };
+        menu.Items.Add(startup);
         menu.Items.Add("Copia di nuovo", null, (_,_) => CopyAgain());
         menu.Items.Add("Mostra ultimo file", null, (_,_) => {
             if (ready.Length > 0) Process.Start("explorer.exe", $"/select,\"{ready[^1]}\"");
@@ -70,7 +89,7 @@ sealed class Piccolo : ApplicationContext
         menu.Items.Add("Esci", null, (_,_) => ExitThread());
         tray.DoubleClick += (_,_) => Choose();
         tray.Visible = true;
-        tray.ShowBalloonTip(3500, "Piccolo è attivo", "Trascina un file da Esplora file sopra Discord. Attendi il riquadro viola.", ToolTipIcon.Info);
+        if (!silent) tray.ShowBalloonTip(3500, "Piccolo è attivo", "Trascina un file da Esplora file sopra Discord. Attendi il riquadro viola.", ToolTipIcon.Info);
         panel.DragEnter += (_,e) => e.Effect = !busy && e.Data?.GetDataPresent(DataFormats.FileDrop) == true
             ? DragDropEffects.Copy : DragDropEffects.None;
         panel.DragDrop += (_,e) => {
