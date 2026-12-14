@@ -1,0 +1,34 @@
+name: Piccolo Windows
+on:
+  push:
+    branches: [main]
+    paths: ['windows/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet publish windows -c Release -o package
+      - name: Test WAV, foto, finestra e appunti
+        shell: pwsh
+        run: |
+          Get-ChildItem package
+          $p = Start-Process ./package/Piccolo.exe -ArgumentList '--self-test' -PassThru -Wait
+          if ($p.ExitCode -ne 0) {
+            if (Test-Path smoke-error.txt) { Get-Content smoke-error.txt }
+            throw "Test fallito ($($p.ExitCode))"
+          }
+          Copy-Item windows/*.txt package/
+          Copy-Item windows/README.md package/LEGGIMI.txt
+          Copy-Item "$env:USERPROFILE/.nuget/packages/microsoft.netcore.app.runtime.win-x64/*/THIRD-PARTY-NOTICES.TXT" package/ -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Piccolo-Windows-x64
+          path: package/

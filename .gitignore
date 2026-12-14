@@ -5,3 +5,6 @@ node_modules/
 extension/lamejs*
 extension/LGPL-3.txt
 extension/compress.js
+
+windows/bin/
+windows/obj/
