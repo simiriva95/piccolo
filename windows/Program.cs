@@ -52,6 +52,7 @@ sealed class Piccolo : ApplicationContext
     readonly DropPanel panel = new();
     readonly System.Windows.Forms.Timer timer = new() { Interval = 60 };
     readonly ToolStripMenuItem automatic = new("Riquadro su Discord") { CheckOnClick = true, Checked = true };
+    DiscordPaste? destination;
     bool busy, pressed, startedOnDiscord;
     DateTime hideAt;
     string[] ready = [];
@@ -73,16 +74,19 @@ sealed class Piccolo : ApplicationContext
         panel.DragEnter += (_,e) => e.Effect = !busy && e.Data?.GetDataPresent(DataFormats.FileDrop) == true
             ? DragDropEffects.Copy : DragDropEffects.None;
         panel.DragDrop += (_,e) => {
-            if (e.Data?.GetData(DataFormats.FileDrop) is string[] files) Prepare(files);
+            if (e.Data?.GetData(DataFormats.FileDrop) is not string[] files || busy) return;
+            var target = destination;
+            destination = null;
+            Prepare(files, target);
         };
         timer.Tick += (_,_) => Tick();
         timer.Start();
         try { ConvertFile.Clean(); } catch (Exception e) { Debug.WriteLine(e); }
     }
 
-    internal static bool IsDiscord(Point point)
+    internal static bool IsDiscord(IntPtr handle)
     {
-        GetWindowThreadProcessId(WindowFromPoint(point), out uint pid);
+        GetWindowThreadProcessId(handle, out uint pid);
         if (pid == 0) return false;
         try
         {
@@ -96,6 +100,9 @@ sealed class Piccolo : ApplicationContext
     {
         bool held = Down(Keys.LButton);
         bool beginning = held && !pressed;
+        // Keep the drop target alive while Explorer delivers the OLE drop.
+        if (pressed && !held && panel.Visible && !busy && hideAt <= DateTime.UtcNow)
+            hideAt = DateTime.UtcNow.AddMilliseconds(150);
         pressed = held;
         if (busy) return;
         if (hideAt > DateTime.UtcNow && !held) return;
@@ -108,10 +115,13 @@ sealed class Piccolo : ApplicationContext
         if (beginning)
         {
             panel.Hide();
-            startedOnDiscord = IsDiscord(point);
+            destination = null;
+            startedOnDiscord = IsDiscord(WindowFromPoint(point));
         }
         if (startedOnDiscord || (panel.Visible && panel.Bounds.Contains(point))) return;
-        if (!IsDiscord(point)) { panel.Hide(); return; }
+        var underMouse = WindowFromPoint(point);
+        if (!IsDiscord(underMouse)) { panel.Hide(); return; }
+        destination = DiscordPaste.Capture(underMouse);
         panel.Text = "Rilascia per comprimere\nMaiusc per saltare";
         panel.Location = new Point(point.X-panel.Width/2,point.Y-panel.Height/2);
         panel.Show();
@@ -139,7 +149,7 @@ sealed class Piccolo : ApplicationContext
         catch (Exception e) { MessageBox.Show(e.Message, "Piccolo"); }
     }
 
-    async void Prepare(string[] files)
+    async void Prepare(string[] files, DiscordPaste? target = null)
     {
         if (busy || files.Length == 0) return;
         busy = true;
@@ -150,9 +160,14 @@ sealed class Piccolo : ApplicationContext
         panel.Invalidate();
         try
         {
+            if (target?.Activate() != true) target = null;
             ready = await Task.Run(() => files.Select(ConvertFile.Prepare).ToArray());
             Copy(ready);
-            panel.Text = "Copiato!\nCtrl+V in Discord";
+            uint sequence = DiscordPaste.GetClipboardSequenceNumber();
+            if (target != null) await Task.Delay(180);
+            panel.Text = target?.TryPaste(sequence) == true
+                ? "Controlla l’allegato\nprima di inviare"
+                : "Copiato!\nCtrl+V in Discord";
         }
         catch (Exception error)
         {

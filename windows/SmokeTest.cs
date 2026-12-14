@@ -31,8 +31,14 @@ static class SmokeTest
             using var panel = new DropPanel();
             panel.Show();
             Application.DoEvents();
-            if (!panel.Visible || !panel.AllowDrop || Piccolo.IsDiscord(panel.Location))
+            if (!panel.Visible || !panel.AllowDrop || Piccolo.IsDiscord(panel.Handle))
                 throw new Exception("Riquadro non valido");
+            var target = DiscordPaste.Capture(panel.Handle) ?? throw new Exception("Finestra assente");
+            if (!target.Matches(panel.Handle, 1, 1) || target.Matches(panel.Handle, 1, 2)
+                || target.Matches(IntPtr.Zero, 1, 1))
+                throw new Exception("Verifica destinazione fallita");
+            panel.Text = "Altra chat";
+            if (target.Matches(panel.Handle, 1, 1)) throw new Exception("Titolo cambiato");
             Piccolo.Copy([mp3,photo]);
             var files = Clipboard.GetFileDropList();
             if (files.Count != 2 || files[0] != mp3 || files[1] != photo)
