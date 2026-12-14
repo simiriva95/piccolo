@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Piccolo per Discord Web",
+  "version": "1.0.0",
+  "description": "Riduce WAV e foto sopra 20 MB quando li trascini su Discord Web.",
+  "content_scripts": [{
+    "matches": ["https://discord.com/*"],
+    "js": ["lamejs.iife.js", "compress.js", "discord.js"],
+    "run_at": "document_start"
+  }]
+}

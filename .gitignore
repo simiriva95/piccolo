@@ -1,0 +1,7 @@
+node_modules/
+.build/
+.DS_Store
+
+extension/lamejs*
+extension/LGPL-3.txt
+extension/compress.js

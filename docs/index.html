@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Piccolo • WAV e foto sotto i 20 MB</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<header><strong>piccolo<span>.</span></strong><a href="https://github.com/simiriva95/piccolo">GitHub ↗</a></header>
+<main>
+<h1>WAV e foto sotto i 20 MB</h1>
+<p>Riduci i file per Discord. Gli originali restano sul tuo dispositivo.</p>
+<button id="drop">
+<svg viewBox="0 0 220 132" width="200" aria-hidden="true" fill="none" stroke="#1c2054" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<g transform="rotate(-13 85 72)"><rect x="36" y="23" width="91" height="96" rx="10" fill="#ff956e"/>
+<circle cx="60" cy="47" r="9" fill="#ffe988"/><path d="M37 99l29-30 13 14 29-34 17 20v38q0 11-11 11H47q-10 0-10-10Z" fill="#fff"/></g>
+<g transform="rotate(10 141 69)"><path d="M107 13h43l27 27v63q0 10-10 10h-60q-10 0-10-10V23q0-10 10-10Z" fill="#817aff"/>
+<path d="M150 14v19q0 7 7 7h19" fill="#d5d4ff"/><path d="M114 65v8m11-18v28m12-37v46m12-33v20m11-14v8" stroke="white" stroke-width="6"/></g>
+<path d="M18 45l-9-5m18-9-5-12m170 64 16-6m-15 18 12 4"/></svg>
+<b>Trascina qui i file</b><span>Scegli dal dispositivo</span></button>
+<input hidden id="picker" multiple type="file" accept=".wav,.wave,.jpg,.jpeg,.png,.bmp,.heic,.heif,.webp,.avif">
+<section id="results" aria-live="polite"></section>
+<p id="help" hidden>Scarica il file pronto e trascinalo nella chat di Discord.</p>
+<footer>La conversione avviene nel browser. Nessun caricamento.<br>
+<a href="https://github.com/simiriva95/piccolo#estensione-per-discord-web">Estensione per Chrome ed Edge</a> · <a href="credits.html">Crediti</a></footer>
+</main>
+<script src="vendor/libflac.min.wasm.js"></script>
+<script src="vendor/lamejs.iife.js"></script>
+<script src="compress.js"></script>
+<script src="app.js"></script>
+</html>

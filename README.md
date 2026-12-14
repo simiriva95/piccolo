@@ -1,0 +1,32 @@
+# Piccolo
+
+**[Apri Piccolo nel browser](https://simiriva95.github.io/piccolo/)** · [Scarica l’estensione](https://github.com/simiriva95/piccolo/releases/latest/download/Piccolo-Chromium.zip)
+
+Riduci WAV e foto per allegarli a Discord. Non servono account per Piccolo. La conversione avviene sul dispositivo, senza caricare i file su un server. Il sito è ospitato su GitHub Pages.
+
+## Windows, macOS e Linux
+
+1. Apri la pagina e trascina uno o più file. Puoi anche incollarli o premere **Scegli dal dispositivo**.
+2. Premi **Scarica** per ogni risultato.
+3. Trascina i file scaricati nella chat dell’app Discord o di Discord Web. Controlla gli allegati prima di inviare.
+
+I file fino a 20.000.000 byte sono restituiti invariati, inclusi i metadati. Per i più grandi Piccolo punta a 19.800.000 byte. Conserva sempre gli originali.
+
+- **WAV** fino a 512 MiB, mono o stereo. Il sito prova FLAC senza perdita con PCM intero 16/24 bit quando il codec è pronto. Altrimenti usa MP3 fino a 320 kb/s. Per file lunghi la qualità diminuisce e può essere necessario dividere l’audio.
+- **Foto** JPEG, PNG, BMP, WebP, HEIC, HEIF e AVIF se il browser le legge. La conversione può cambiare formato, qualità, dimensioni e metadati. Usa foto statiche. Per le immagini animate viene conservato un solo fotogramma.
+
+## Estensione per Discord Web
+
+Facoltativa, per Chrome ed Edge su computer. [Scarica lo ZIP](https://github.com/simiriva95/piccolo/releases/latest/download/Piccolo-Chromium.zip), estrailo in una cartella permanente e apri `chrome://extensions` o `edge://extensions`. Attiva **Modalità sviluppatore**, scegli **Carica estensione non pacchettizzata** e seleziona la cartella estratta. Ricarica Discord Web.
+
+Trascina un WAV o una foto sopra 20 MB su una chat di discord.com. L’estensione usa MP3 per i WAV e prova a reinserire il risultato nella chat aperta. Se Discord ignora il rilascio, scarica il risultato dal riquadro e trascinalo di nuovo. Tieni premuto Alt o ⌥ per saltare Piccolo. L’estensione ha accesso alle pagine di discord.com, non richiede token e non invia messaggi. Non agisce nell’app desktop.
+
+## App macOS
+
+Il [progetto Swift](mac/README.md) include un riquadro di rilascio per Discord desktop e copia i file negli appunti. Richiede FFmpeg per i WAV grandi. Su Windows usa il sito.
+
+## Sviluppo
+
+Con Node.js e npm esegui `npm ci` e `npm run build` (Bash e zip). Il sito statico è in `docs/`. Il pacchetto Chromium viene creato in `.build/`. Con Chrome, FFmpeg e FFprobe installati, `npm test` genera file di prova e controlla conversioni, download e trascinamento su una pagina simulata. Nessun account Discord necessario.
+
+[Crediti e licenze dei codec](https://simiriva95.github.io/piccolo/credits.html). Progetto indipendente da Discord.

@@ -1,0 +1,19 @@
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 6vw 3rem;background:#f7f8ff;color:#1c2054;font:1rem/1.5 "Avenir Next","Segoe UI",sans-serif}
+header,article{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:92px;max-width:1080px;margin:auto}
+strong{font-size:2rem;letter-spacing:-.07em;font-weight:900}strong span{color:#f16a46}
+a{color:#4037bb;text-underline-offset:4px}
+main{max-width:720px;margin:6vh auto;text-align:center}
+h1{font-size:clamp(2rem,5vw,3.55rem);line-height:1.04;letter-spacing:-.055em;margin:0}
+p,footer,small{color:#515777}
+#drop{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;margin:32px 0 18px;font:inherit;color:inherit;padding:36px 12px;border:2px dashed #9f9ee7;background:white;border-radius:28px;cursor:pointer}
+#drop:hover,body.over #drop{background:#eeedff;border-color:#4037bb}
+#drop b{font-size:1.45rem;letter-spacing:-.03em}
+#drop span,article a{background:#4339cd;color:white;font-weight:600;padding:12px 24px;border-radius:14px;text-decoration:none}
+article{border-bottom:1px solid #d5d6e8;text-align:left;padding:14px 0}
+article div{overflow-wrap:anywhere;min-width:0}
+article small{display:block}
+article button{background:transparent;border:0;color:inherit;font-size:1.5rem;cursor:pointer}
+footer{font-size:.9rem;line-height:2;margin-top:30px}
+@media(max-width:540px){main{margin:2vh auto}header{height:74px}#drop{padding:24px 8px}article a{padding:10px}}
