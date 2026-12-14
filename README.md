@@ -4,7 +4,17 @@
 
 Riduci WAV e foto per allegarli a Discord. Non servono account per Piccolo. La conversione avviene sul dispositivo, senza caricare i file su un server. Il sito è ospitato su GitHub Pages.
 
-## Windows, macOS e Linux
+## App Discord su Windows
+
+**[Scarica Piccolo per Windows 10 e 11 x64](https://github.com/simiriva95/piccolo/releases/latest/download/Piccolo-Windows-x64.zip)**
+
+1. Estrai tutto lo ZIP e avvia `Piccolo.exe`. Lascia la DLL nella stessa cartella. L’app è portatile e non firmata.
+2. Trascina un file da Esplora file sopra Discord. Quando compare il riquadro viola, rilascia il file al suo interno.
+3. Attendi **Copiato**, fai clic nella chat e premi **Ctrl+V**. Controlla l’allegato prima di inviarlo.
+
+Tieni premuto **Maiusc** per saltare Piccolo. Se il riquadro non compare, fai doppio clic sull’icona vicino all’orologio per scegliere un file. Per i WAV grandi l’app Windows crea MP3 con perdita. Per provare prima FLAC usa il sito. [Formati, appunti e file temporanei](windows/README.md).
+
+## Browser su Windows, macOS e Linux
 
 1. Apri la pagina e trascina uno o più file. Puoi anche incollarli o premere **Scegli dal dispositivo**.
 2. Premi **Scarica** per ogni risultato.
@@ -23,7 +33,7 @@ Trascina un WAV o una foto sopra 20 MB su una chat di discord.com. L’estension
 
 ## App macOS
 
-Il [progetto Swift](mac/README.md) include un riquadro di rilascio per Discord desktop e copia i file negli appunti. Richiede FFmpeg per i WAV grandi. Su Windows usa il sito.
+Il [progetto Swift](mac/README.md) include un riquadro di rilascio per Discord desktop e copia i file negli appunti. Richiede FFmpeg per i WAV grandi.
 
 ## Sviluppo
 
