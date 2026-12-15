@@ -1,6 +1,7 @@
 import Foundation
 import ImageIO
-import UniformTypeIdentifiers
+import CoreServices
+import AVFoundation
 
 struct Compression {
     let limit = 19_800_000
@@ -42,7 +43,7 @@ struct Compression {
     func photo(_ input: URL, _ base: URL) throws -> URL {
         guard let source = CGImageSourceCreateWithURL(input as CFURL, nil),
               CGImageSourceGetCount(source) == 1,
-              let type = CGImageSourceGetType(source), UTType(type as String)?.conforms(to: .image) == true
+              let type = CGImageSourceGetType(source), UTTypeConformsTo(type, kUTTypeImage)
         else { throw Failure.message("Formato non supportato. Usa una foto singola o un WAV.") }
         var side = 16384
         while side >= 512 {
@@ -53,8 +54,8 @@ struct Compression {
             let output = base.appendingPathExtension(alpha ? "png" : "jpg")
             for quality in alpha ? [1.0] : [0.96, 0.90, 0.82, 0.74] {
                 let data = NSMutableData()
-                let format = alpha ? UTType.png : UTType.jpeg
-                guard let dest = CGImageDestinationCreateWithData(data, format.identifier as CFString, 1, nil) else {
+                let format = alpha ? "public.png" : "public.jpeg"
+                guard let dest = CGImageDestinationCreateWithData(data, format as CFString, 1, nil) else {
                     throw Failure.message("Impossibile creare la foto.")
                 }
                 CGImageDestinationAddImage(dest, image, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
@@ -88,6 +89,68 @@ struct Compression {
     }
 
     func audio(_ input: URL, _ base: URL) throws -> URL {
+        do { return try ffmpegAudio(input, base) }
+        catch {
+            // A missing installation, an incompatible binary or a missing codec
+            // should not prevent a clean Mac from processing a WAV.
+            for ext in ["flac", "mp3"] { try? FileManager.default.removeItem(at: base.appendingPathExtension(ext)) }
+            return try nativeAudio(input, base)
+        }
+    }
+
+    func nativeAudio(_ input: URL, _ base: URL) throws -> URL {
+        let source = try AVAudioFile(forReading: input)
+        let format = source.processingFormat
+        let duration = Double(source.length) / format.sampleRate
+        guard duration.isFinite, duration > 0, (1...2).contains(format.channelCount),
+              let pcm = AVAudioFormat(standardFormatWithSampleRate: 44100, channels: format.channelCount),
+              let converter = AVAudioConverter(from: format, to: pcm),
+              let readBuffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 8192),
+              let writeBuffer = AVAudioPCMBuffer(pcmFormat: pcm, frameCapacity: 8192) else {
+            throw Failure.message("Usa un WAV mono o stereo valido.")
+        }
+        let output = base.appendingPathExtension("m4a")
+        let maximum = format.channelCount == 1 ? 160 : 320
+        for rate in [320,256,192,160,128,96,80,64,48,32] where rate <= maximum &&
+            duration * Double(rate) * 125 < Double(limit) * 0.97 {
+            source.framePosition = 0
+            converter.reset()
+            try autoreleasepool {
+                let settings: [String: Any] = [AVFormatIDKey: kAudioFormatMPEG4AAC,
+                    AVSampleRateKey: pcm.sampleRate, AVNumberOfChannelsKey: Int(pcm.channelCount),
+                    AVEncoderBitRateKey: rate * 1000]
+                let file = try AVAudioFile(forWriting: output, settings: settings)
+                var readError: Error?
+                while true {
+                    var error: NSError?
+                    let result = converter.convert(to: writeBuffer, error: &error) { requested, state in
+                        do {
+                            let remaining = source.length - source.framePosition
+                            guard remaining > 0 else { state.pointee = .endOfStream; return nil }
+                            let count = min(remaining, Int64(min(requested, readBuffer.frameCapacity)))
+                            try source.read(into: readBuffer, frameCount: AVAudioFrameCount(count))
+                            if readBuffer.frameLength > 0 {
+                                state.pointee = .haveData
+                                return readBuffer
+                            }
+                        } catch { readError = error }
+                        state.pointee = .endOfStream
+                        return nil
+                    }
+                    if let readError { throw readError }
+                    if let error { throw error }
+                    if result == .error { throw Failure.message("Conversione WAV fallita.") }
+                    if writeBuffer.frameLength > 0 { try file.write(from: writeBuffer) }
+                    if result == .endOfStream { break }
+                }
+            }
+            if try bytes(output) <= limit { return output }
+            try FileManager.default.removeItem(at: output)
+        }
+        throw Failure.message("Audio troppo lungo. Dividilo in più parti.")
+    }
+
+    private func ffmpegAudio(_ input: URL, _ base: URL) throws -> URL {
         let info = try run("ffprobe", ["-f","wav","-show_entries","stream=duration,sample_fmt,bits_per_sample","-of","json",input.path])
         struct Probe: Decodable {
             struct Stream: Decodable { let duration: String?; let sample_fmt: String?; let bits_per_sample: Int? }

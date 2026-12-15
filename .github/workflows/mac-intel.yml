@@ -1,0 +1,25 @@
+name: Piccolo Intel
+on:
+  push:
+    branches: [main]
+    paths: ['mac/**', '.github/workflows/mac-intel.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  intel:
+    runs-on: macos-15-intel
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build and verify Intel binaries
+        run: |
+          sw_vers
+          test "$(uname -m)" = x86_64
+          ./mac/build.sh
+          codesign --verify --deep --strict --all-architectures .build/Piccolo.app
+          lipo .build/Piccolo.app/Contents/MacOS/Piccolo -verify_arch x86_64 arm64
+      - name: Check WAV conversion without FFmpeg
+        run: |
+          swiftc mac/Compress.swift mac/tests/audio/main.swift -o .build/test-audio
+          .build/test-audio

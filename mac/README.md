@@ -1,6 +1,14 @@
 # Piccolo per macOS
 
-[Scarica lo ZIP per macOS 13 o successivo](https://github.com/simiriva95/piccolo/releases/latest/download/Piccolo-macOS.zip), estrailo e sposta Piccolo in Applicazioni. È un’app universale con firma locale, senza notarizzazione Apple. Per i WAV grandi serve FFmpeg con libmp3lame (`brew install ffmpeg`).
+[Scarica lo ZIP per Intel (macOS 10.15+) e Apple Silicon (macOS 11+)](https://github.com/simiriva95/piccolo/releases/latest/download/Piccolo-macOS.zip), estrailo e sposta Piccolo in Applicazioni. È un’app universale con firma locale, senza notarizzazione Apple. Per i WAV mono e stereo si può usare direttamente il convertitore di macOS.
+
+## Se macOS blocca l’apertura
+
+- Se macOS non può verificare lo sviluppatore e hai verificato la provenienza del pacchetto, dopo il primo tentativo di apertura puoi scegliere **Impostazioni di Sistema → Privacy e sicurezza → Apri comunque**. Vedi la [guida Apple](https://support.apple.com/it-it/102445).
+- Se l’avviso indica che l’app è danneggiata o pericolosa, non forzarne l’apertura. Elimina la copia, scarica nuovamente lo ZIP dalla release e controlla che sia integro. Se l’avviso persiste usa [Piccolo nel browser](https://simiriva95.github.io/piccolo/).
+- Per controllare l’integrità puoi confrontare il risultato di `shasum -a 256 ~/Downloads/Piccolo-macOS.zip` con il digest SHA-256 nella [release GitHub](https://github.com/simiriva95/piccolo/releases/latest). La corrispondenza conferma che lo ZIP scaricato coincide con quello pubblicato. Il pacchetto resta privo di notarizzazione Apple.
+
+## Utilizzo
 
 Per l’avvio automatico scegli **Piccolo → Avvia con Discord** nella barra dei menu. Il comando registra un agente per il tuo utente in `~/Library/LaunchAgents/local.piccolo.discord.start.plist`. L’agente ascolta le notifiche locali di avvio e attivazione di Discord, PTB e Canary. Parte anche al login e controlla se Discord è già aperto. Piccolo si avvia in background e resta disponibile dopo la chiusura di Discord. Per fermare e rimuovere l’agente togli la spunta, anche prima di spostare o disinstallare Piccolo.
 
@@ -12,7 +20,8 @@ Il pulsante rosso chiude la finestra e lascia Piccolo attivo per il trascinament
 
 - Fino a 20.000.000 byte viene copiato il riferimento all’originale, inclusi gli eventuali metadati.
 - Per i file più grandi l’obiettivo è 19.800.000 byte. Le foto singole diventano JPEG, oppure PNG se hanno un canale alfa. Possono perdere metadati e risoluzione.
-- Per WAV PCM interi fino a 24 bit si prova prima FLAC. Se non basta o il formato non è idoneo, si passa a MP3 con perdita, fino a 320 kb/s. Sotto 96 kb/s l’audio diventa mono. Se anche a 32 kb/s il file supera il limite, l’app segnala un errore senza tagliarlo.
+- Senza FFmpeg o in caso di errore del convertitore esterno, Piccolo usa il codec AAC di macOS per i WAV mono e stereo e produce un file M4A con perdita.
+- Con FFmpeg installato, per WAV PCM interi fino a 24 bit si prova prima FLAC. Se non basta o il formato non è idoneo, si passa a MP3 con perdita, fino a 320 kb/s. Sotto 96 kb/s l’audio diventa mono. Se anche a 32 kb/s il file supera il limite, l’app segnala un errore senza tagliarlo.
 - Se un file fallisce, l’intero gruppo resta fuori dagli appunti. Le copie sono temporanee in `~/Library/Caches/local.piccolo.discord` e vengono eliminate all’avvio dopo sette giorni. Gli originali restano intatti.
 
 
