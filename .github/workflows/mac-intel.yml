@@ -23,3 +23,9 @@ jobs:
         run: |
           swiftc mac/Compress.swift mac/tests/audio/main.swift -o .build/test-audio
           .build/test-audio
+      - name: Test local installer in a temporary home
+        run: |
+          export HOME="$(mktemp -d)/Mac Intel"
+          mkdir -p "$HOME"
+          /bin/bash mac/install.sh --test
+          codesign --verify --deep --strict --all-architectures "$HOME/Applications/Piccolo.app"
