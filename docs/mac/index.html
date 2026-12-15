@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installa Piccolo sul Mac</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../style.css">
+<style>
+main{margin:3vh auto;text-align:left;max-width:660px}
+h1{font-size:clamp(2rem,6vw,3rem)}
+ol{padding:0;list-style:none;counter-reset:step;margin:32px 0}
+li{counter-increment:step;position:relative;padding-left:52px;margin:26px 0}
+li:before{content:counter(step);position:absolute;left:0;top:-3px;background:#e4e3ff;color:#3731a5;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;font-weight:700}
+li p{margin:6px 0}
+kbd{font:inherit;font-weight:600;background:white;padding:2px 6px;border:1px solid #d5d6e8;border-bottom-width:3px;border-radius:6px;white-space:nowrap}
+button{background:#4339cd;color:white;border:0;border-radius:14px;font:inherit;font-weight:650;cursor:pointer;padding:14px 22px;margin-top:10px}
+button:hover{background:#30269f}
+details{margin-top:20px;font-size:.95rem}
+summary{cursor:pointer;color:#4037bb}
+code{display:block;overflow-wrap:anywhere;white-space:pre-wrap;user-select:all;background:white;padding:16px;border-radius:10px}
+aside{padding:16px 20px;background:#eaeaff;border-radius:14px}
+footer{line-height:1.55;margin-bottom:50px}
+</style>
+</head>
+<body>
+<header><strong>piccolo<span>.</span></strong><a href="../">Usa nel browser</a></header>
+<main>
+<h1>Installa Piccolo sul Mac</h1>
+<p>Per Mac Intel e Apple Silicon. Il tuo Mac crea l’app dal codice sorgente e la apre. Non servono un abbonamento Apple o lo ZIP.</p>
+<ol>
+<li><b>Copia il comando di installazione</b>
+<p>Fallo sul Mac su cui vuoi usare Piccolo. Se hai già aperto Piccolo, chiudilo con ⌘Q.</p>
+<button type="button" id="copy">Copia comando</button>
+<div role="status" id="status"></div>
+<details id="manual"><summary>Mostra il comando</summary>
+<code id="command">(f=$(mktemp) &amp;&amp; curl -fsSL https://raw.githubusercontent.com/simiriva95/piccolo/e23cd2ac5114a600bb48859c103ec919cbfc610e/mac/install.sh -o "$f" &amp;&amp; [ "$(shasum -a 256 &lt; "$f" | cut -d ' ' -f1)" = 7a1bd7623c3e44f262aa071682faf84db35503510164fc44dc84e287c65b6ea9 ] &amp;&amp; /bin/bash "$f" || echo "Installazione interrotta. Controlla i messaggi qui sopra."; rm -f "$f")</code>
+<p>Il comando scarica e verifica lo <a href="https://github.com/simiriva95/piccolo/blob/e23cd2ac5114a600bb48859c103ec919cbfc610e/mac/install.sh">script di installazione</a>. Eseguilo solo se ti fidi della fonte.</p>
+</details></li>
+<li><b>Apri Terminale</b><p>Premi <kbd>⌘ Spazio</kbd>, scrivi <b>Terminale</b> e premi <kbd>Invio</kbd>.</p></li>
+<li><b>Incolla e premi Invio</b><p>In Terminale premi <kbd>⌘ V</kbd> e poi <kbd>Invio</kbd>. Se Apple propone di installare gli strumenti da riga di comando, scegli <b>Installa</b> e segui le istruzioni. Lascia aperto il Terminale finché non compare Piccolo.</p></li>
+</ol>
+<aside><b>Quando si apre Piccolo</b><br>Se vuoi che parta da solo, scegli <b>Piccolo → Avvia con Discord</b> nella barra dei menu. Per incollare automaticamente gli allegati, consenti l’accesso a Piccolo in <b>Impostazioni di Sistema → Privacy e sicurezza → Accessibilità</b>.</aside>
+<footer>La nuova app si trova nella cartella Applicazioni del tuo utente. Puoi riaprirla con Spotlight. Se l’installazione si interrompe, <a href="../">usa Piccolo nel browser</a>.</footer>
+</main>
+<script>
+const command = document.querySelector('#command')
+const statusText = document.querySelector('#status')
+document.querySelector('#copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(command.textContent)
+    statusText.textContent = 'Copiato. Ora apri Terminale.'
+  } catch {
+    document.querySelector('#manual').open = true
+    const range = document.createRange()
+    range.selectNodeContents(command)
+    const selection = window.getSelection()
+    selection.removeAllRanges()
+    selection.addRange(range)
+    statusText.textContent = 'Premi ⌘C per copiare il comando selezionato.'
+  }
+}
+</script>
+</body></html>

@@ -1,5 +1,7 @@
 # Piccolo per macOS
 
+**[Installa Piccolo direttamente sul Mac](https://simiriva95.github.io/piccolo/mac/)** · Copia il comando dalla guida e incollalo in Terminale. Se Apple propone gli strumenti da riga di comando, scegli Installa. La procedura verifica i sorgenti della versione 1.3.1, compila il programma e lo apre da `~/Applications`. Non occorre aprire lo ZIP.
+
 [Scarica lo ZIP per Intel (macOS 10.15+) e Apple Silicon (macOS 11+)](https://github.com/simiriva95/piccolo/releases/latest/download/Piccolo-macOS.zip), estrailo e sposta Piccolo in Applicazioni. È un’app universale con firma locale, senza notarizzazione Apple. Per i WAV mono e stereo si può usare direttamente il convertitore di macOS.
 
 ## Se macOS blocca l’apertura
