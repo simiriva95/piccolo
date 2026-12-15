@@ -6,7 +6,7 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Helpers"
 for arch in arm64 x86_64; do
     version=11.0
     if [ "$arch" = x86_64 ]; then version=10.15; fi
-    swiftc -target "$arch-apple-macos$version" -O Compress.swift DiscordDrop.swift DiscordPaste.swift Startup.swift main.swift -o "../.build/Piccolo-$arch"
+    swiftc -target "$arch-apple-macos$version" -O Compress.swift DiscordDrop.swift DiscordTransfer.swift Startup.swift main.swift -o "../.build/Piccolo-$arch"
     swiftc -target "$arch-apple-macos$version" -parse-as-library -O Watcher.swift -o "../.build/Watcher-$arch"
 done
 lipo -create ../.build/Watcher-arm64 ../.build/Watcher-x86_64 -output "$app/Contents/Helpers/PiccoloStart"
@@ -19,8 +19,8 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <key>CFBundleName</key><string>Piccolo</string>
 <key>CFBundleIdentifier</key><string>local.piccolo.discord</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>4</string>
-<key>CFBundleShortVersionString</key><string>1.3.1</string>
+<key>CFBundleVersion</key><string>5</string>
+<key>CFBundleShortVersionString</key><string>1.3.2</string>
 <key>LSMinimumSystemVersion</key><string>10.15</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>

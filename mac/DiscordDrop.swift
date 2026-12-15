@@ -6,11 +6,13 @@ final class DiscordDrop {
     private var timer: Timer?
     private var previousChange = NSPasteboard(name: .drag).changeCount
     private var draggingFiles = false
+    private var passthroughChange: Int?
     private var wasPressed = false
-    private var destination: (pid_t, CGRect)?
+    private var destination: DiscordDestination?
     var busy = false
+    var isExporting: () -> Bool = { false }
 
-    init(receive: @escaping ([URL], DiscordPaste?) -> Void) {
+    init(receive: @escaping ([URL], DiscordDestination?) -> Void) {
         let rect = NSRect(x: 0, y: 0, width: 290, height: 100)
         panel = NSPanel(contentRect: rect, styleMask: [.borderless, .nonactivatingPanel],
                         backing: .buffered, defer: false)
@@ -27,9 +29,9 @@ final class DiscordDrop {
         target.registerForDraggedTypes([.fileURL])
         target.receive = { [weak self] files in
             self?.panel.orderOut(nil)
-            let paste = self?.destination.flatMap { DiscordPaste.begin(pid: $0.0, frame: $0.1) }
+            let destination = self?.destination
             self?.destination = nil
-            receive(files, paste)
+            receive(files, destination)
         }
         let label = NSTextField(labelWithString: "Rilascia per comprimere")
         let subtitle = NSTextField(labelWithString: "Piccolo  ·  ⌥ per saltare")
@@ -40,18 +42,9 @@ final class DiscordDrop {
             field.font = .systemFont(ofSize: index == 0 ? 18 : 13, weight: index == 0 ? .semibold : .regular)
             target.addSubview(field)
         }
-        timer = Timer.scheduledTimer(withTimeInterval: 0.08, repeats: true) { [weak self] _ in self?.update() }
-    }
-
-    static func discordWindow(at point: CGPoint, windows: [[String: Any]], owners: Set<pid_t>) -> (pid_t, CGRect)? {
-        for window in windows {
-            guard window[kCGWindowLayer as String] as? Int == 0,
-                  let bounds = window[kCGWindowBounds as String] as? NSDictionary,
-                  let frame = CGRect(dictionaryRepresentation: bounds), frame.contains(point),
-                  let pid = window[kCGWindowOwnerPID as String] as? pid_t else { continue }
-            return owners.contains(pid) ? (pid, frame) : nil
-        }
-        return nil
+        let poll = Timer(timeInterval: 0.08, repeats: true) { [weak self] _ in self?.update() }
+        RunLoop.main.add(poll, forMode: .common)
+        timer = poll
     }
 
     private func update() {
@@ -73,7 +66,7 @@ final class DiscordDrop {
         if board.changeCount != previousChange {
             draggingFiles = board.types?.contains(.fileURL) == true
         }
-        guard !busy, draggingFiles, !NSEvent.modifierFlags.contains(.option) else {
+        guard !busy, !isExporting(), passthroughChange != board.changeCount, draggingFiles, !NSEvent.modifierFlags.contains(.option) else {
             if panel.isVisible { panel.orderOut(nil) }
             return
         }
@@ -83,10 +76,18 @@ final class DiscordDrop {
         let owners = Set(NSWorkspace.shared.runningApplications.compactMap { app in
             ids.contains(app.bundleIdentifier?.lowercased() ?? "") ? app.processIdentifier : nil
         })
-        guard !owners.isEmpty, let top = NSScreen.screens.first?.frame.maxY,
-              let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], 0) as? [[String: Any]],
-              let match = Self.discordWindow(at: CGPoint(x: mouse.x, y: top - mouse.y), windows: windows, owners: owners) else {
+        guard let match = DiscordDestination.atPointer(owners: owners) else {
             if panel.isVisible { panel.orderOut(nil) }
+            return
+        }
+        // Under-limit files can be delivered by Finder directly.
+        if let urls = board.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL],
+           !urls.isEmpty, urls.allSatisfy({ url in
+               guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize else { return false }
+               return size > 0 && size <= 20_000_000
+           }) {
+            passthroughChange = board.changeCount
+            panel.orderOut(nil)
             return
         }
         destination = match

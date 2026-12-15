@@ -1,10 +1,26 @@
 import AppKit
 
-final class DropView: NSView {
+final class DropView: NSView, NSDraggingSource {
+    var prepared: [URL] = []
+    var exporting = false
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard super.hitTest(point) != nil else { return nil }
+        return self
+    }
+    override func mouseDragged(with event: NSEvent) {
+        guard !busy, !exporting, !prepared.isEmpty else { return }
+        let point = convert(event.locationInWindow, from: nil)
+        let items = FileTransfer.items(prepared, at: point)
+        exporting = true
+        beginDraggingSession(with: items, event: event, source: self)
+    }
+    func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation { .copy }
+    func draggingSession(_ session: NSDraggingSession, endedAt point: NSPoint, operation: NSDragOperation) { exporting = false }
+
     var receive: (([URL]) -> Void)?
     var busy = false
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
-        if busy { return [] }
+        if busy || exporting { return [] }
         layer?.borderColor = NSColor.systemIndigo.cgColor
         return .copy
     }
@@ -23,9 +39,10 @@ final class Piccolo: NSObject, NSApplicationDelegate {
                           styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
     let drop = DropView(frame: NSRect(x: 16, y: 57, width: 318, height: 136))
     let heading = NSTextField(labelWithString: "Trascina qui WAV e foto")
-    let detail = NSTextField(wrappingLabelWithString: "Fino a 20 MB per file\nPoi incolla in Discord con ⌘V")
+    let detail = NSTextField(wrappingLabelWithString: "Fino a 20 MB per file\nPoi trascina il risultato in Discord")
     let reveal = NSButton(title: "Mostra nel Finder", target: nil, action: #selector(showFiles))
     let copyButton = NSButton(title: "Copia", target: nil, action: #selector(copyFiles))
+    let transfer = FileTransfer()
     var discordDrop: DiscordDrop?
     var ready: [URL] = []
     let folder = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
@@ -61,10 +78,10 @@ final class Piccolo: NSObject, NSApplicationDelegate {
         }
         reveal.isEnabled = false
         copyButton.isEnabled = false
-        discordDrop = DiscordDrop { [weak self] files, paste in
-            self?.window.orderFrontRegardless()
-            self?.prepare(files, paste: paste)
+        discordDrop = DiscordDrop { [weak self] files, destination in
+            self?.prepare(files, destination: destination, fromDiscord: true)
         }
+        discordDrop?.isExporting = { [weak self] in self?.drop.exporting == true }
         if !CommandLine.arguments.contains("--from-discord") {
             window.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)
@@ -107,8 +124,9 @@ final class Piccolo: NSObject, NSApplicationDelegate {
         heading.stringValue = "Copiato · ⌘V in Discord"
         return board.changeCount
     }
-    func prepare(_ files: [URL], paste: DiscordPaste? = nil) {
+    func prepare(_ files: [URL], destination: DiscordDestination? = nil, fromDiscord: Bool = false) {
         guard !drop.busy, !files.isEmpty else { return }
+        drop.prepared = []
         drop.busy = true
         discordDrop?.busy = true
         copyButton.isEnabled = false
@@ -126,19 +144,31 @@ final class Piccolo: NSObject, NSApplicationDelegate {
                     self.ready = results
                     self.copyButton.isEnabled = true
                     self.reveal.isEnabled = true
-                    self.detail.stringValue = "\(size)\n\(label)"
-                    let change = self.copyReady()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + (paste == nil ? 0 : 0.2)) {
-                        defer { self.drop.busy = false; self.discordDrop?.busy = false }
-                        guard let paste, let change, paste.paste(change: change) else { return }
-                        self.heading.stringValue = "Controlla la bozza in Discord"
+                    self.drop.prepared = results
+                    let finish: (Bool) -> Void = { delivered in
+                        self.drop.busy = false
+                        self.discordDrop?.busy = false
+                        self.drop.toolTip = label
+                        self.heading.stringValue = delivered ? "Controlla la bozza in Discord" : "File pronti · \(size)"
+                        self.detail.stringValue = delivered ? "Se manca l’allegato, trascina da qui nella chat." :
+                            "Trascina da qui nella chat di Discord. Non serve ⌘V."
+                        if !delivered { self.window.orderFrontRegardless() }
+                    }
+                    guard fromDiscord, let destination else {
+                        if !fromDiscord { _ = self.copyReady() }
+                        finish(false)
+                        return
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now()+0.12) {
+                        self.transfer.send(results, from: self.drop, to: destination, completion: finish)
                     }
                 }
             } catch {
                 DispatchQueue.main.async {
                     self.drop.busy = false
                     self.discordDrop?.busy = false
-                    self.heading.stringValue = "Nessun file copiato"
+                    self.window.orderFrontRegardless()
+                    self.heading.stringValue = "Nessun file preparato"
                     self.detail.stringValue = error.localizedDescription
                 }
             }
