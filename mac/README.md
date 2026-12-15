@@ -1,6 +1,6 @@
 # Piccolo per macOS
 
-**[Installa Piccolo direttamente sul Mac](https://simiriva95.github.io/piccolo/mac/)** · Copia il comando dalla guida e incollalo in Terminale. Se Apple propone gli strumenti da riga di comando, scegli Installa. La procedura verifica i sorgenti della versione 1.3.1, compila il programma e lo apre da `~/Applications`. Non occorre aprire lo ZIP.
+**[Installa Piccolo direttamente sul Mac](https://simiriva95.github.io/piccolo/mac/)** · Copia il comando dalla guida e incollalo in Terminale. Se Apple propone gli strumenti da riga di comando, scegli Installa. La procedura verifica i sorgenti della versione 1.3.2, compila il programma e lo apre da `~/Applications`. Non occorre aprire lo ZIP.
 
 [Scarica lo ZIP per Intel (macOS 10.15+) e Apple Silicon (macOS 11+)](https://github.com/simiriva95/piccolo/releases/latest/download/Piccolo-macOS.zip), estrailo e sposta Piccolo in Applicazioni. È un’app universale con firma locale, senza notarizzazione Apple. Per i WAV mono e stereo si può usare direttamente il convertitore di macOS.
 
@@ -14,9 +14,9 @@
 
 Per l’avvio automatico scegli **Piccolo → Avvia con Discord** nella barra dei menu. Il comando registra un agente per il tuo utente in `~/Library/LaunchAgents/local.piccolo.discord.start.plist`. L’agente ascolta le notifiche locali di avvio e attivazione di Discord, PTB e Canary. Parte anche al login e controlla se Discord è già aperto. Piccolo si avvia in background e resta disponibile dopo la chiusura di Discord. Per fermare e rimuovere l’agente togli la spunta, anche prima di spostare o disinstallare Piccolo.
 
-Trascina dal Finder sulla chat Discord e rilascia nel riquadro viola. Per incollare nella bozza Piccolo richiede il permesso **Impostazioni di Sistema → Privacy e sicurezza → Accessibilità**. Al primo rilascio senza permesso incolla manualmente con **⌘V**. Lascia aperta la stessa chat e rilascia i tasti. Piccolo verifica finestra e titolo, senza distinguere chat con lo stesso titolo. Se manca l’anteprima, usa **⌘V**. Controlla sempre la bozza prima di premere Invio.
+Trascina dal Finder un WAV o una foto sopra 20 MB sulla chat dell’app Discord. Rilascia nel riquadro viola e lascia il puntatore sulla chat fino all’anteprima. Piccolo usa il trascinamento nativo, senza simulare ⌘V o Invio. I file già entro il limite possono passare direttamente dal Finder. Con ⌥ puoi saltare Piccolo.
 
-Trascina sulla finestra uno o più file locali oppure premi **Scegli**. Al termine Piccolo sostituisce gli appunti con i file pronti. Incolla con ⌘V nella chat e verifica gli allegati prima di inviare. Se il client non accetta l’incolla, usa **Mostra nel Finder** e trascina la selezione nella chat. Tieni premuto ⌥ per nascondere il riquadro e passare il file direttamente a Discord. Se il riquadro non appare, usa la finestra principale.
+Se la finestra cambia o manca l’anteprima, trascina il risultato dalla zona centrale di Piccolo alla chat. Puoi anche usare **Mostra nel Finder** e trascinare i file selezionati. Verifica sempre chat e allegati prima di inviare. Piccolo riconosce la finestra, non l’identificativo della chat. La selezione manuale con **Scegli** copia anche i file negli appunti.
 
 Il pulsante rosso chiude la finestra e lascia Piccolo attivo per il trascinamento. Un clic sull’icona nel Dock riapre la finestra. Per uscire usa ⌘Q.
 
@@ -29,4 +29,4 @@ Il pulsante rosso chiude la finestra e lascia Piccolo attivo per il trascinament
 
 ## Compilazione e prova
 
-Con gli strumenti da riga di comando di Xcode, esegui `./mac/build.sh` dalla radice e apri `.build/Piccolo.app`. Per provare l’incolla su una finestra di test con Accessibilità abilitata per il terminale, esegui `swiftc mac/DiscordPaste.swift mac/tests/main.swift -o .build/test-paste && .build/test-paste`. Il test intercetta ⌘V nella propria finestra senza leggere il contenuto degli appunti.
+Con gli strumenti da riga di comando di Xcode, esegui `./mac/build.sh` dalla radice e apri `.build/Piccolo.app`. Per verificare il trasferimento tra due app di prova esegui `bash mac/tests/transfer.sh` lasciando il puntatore fermo. Il test controlla la ricezione di due file e verifica che gli appunti siano rimasti invariati.

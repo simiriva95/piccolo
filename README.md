@@ -39,13 +39,13 @@ Trascina un WAV o una foto sopra 20 MB su una chat di discord.com. L’estension
 
 ## App macOS
 
-**[Installa Piccolo direttamente sul Mac](https://simiriva95.github.io/piccolo/mac/)** · Copia il comando dalla guida e incollalo in Terminale. Se Apple propone gli strumenti da riga di comando, scegli Installa. La procedura verifica i sorgenti della versione 1.3.1, compila il programma e lo apre da `~/Applications`. Non occorre aprire lo ZIP.
+**[Installa Piccolo direttamente sul Mac](https://simiriva95.github.io/piccolo/mac/)** · Copia il comando dalla guida e incollalo in Terminale. Se Apple propone gli strumenti da riga di comando, scegli Installa. La procedura verifica i sorgenti della versione 1.3.2, compila il programma e lo apre da `~/Applications`. Non occorre aprire lo ZIP.
 
 **[Scarica Piccolo per macOS (Intel 10.15+ e Apple Silicon 11+)](https://github.com/simiriva95/piccolo/releases/latest/download/Piccolo-macOS.zip)**
 
-Estrai lo ZIP, sposta Piccolo in Applicazioni e aprilo. Il pacchetto ha firma locale e non è notarizzato da Apple. Se macOS blocca l’avvio consulta le [istruzioni per Mac](mac/README.md#se-macos-blocca-lapertura). Per i WAV mono e stereo Piccolo usa AAC se FFmpeg non è disponibile. Trascina dal Finder sopra Discord e rilascia nel riquadro viola. Per l’incolla automatico abilita Piccolo in **Impostazioni di Sistema → Privacy e sicurezza → Accessibilità**. Se manca l’anteprima usa **⌘V**. [Istruzioni macOS](mac/README.md).
+Estrai lo ZIP, sposta Piccolo in Applicazioni e aprilo. Il pacchetto ha firma locale e non è notarizzato da Apple. Se macOS blocca l’avvio consulta le [istruzioni per Mac](mac/README.md#se-macos-blocca-lapertura). Per i WAV mono e stereo Piccolo usa AAC se FFmpeg non è disponibile. Trascina dal Finder un WAV o una foto sopra 20 MB sulla chat dell’app Discord. Rilascia nel riquadro viola e lascia il puntatore sulla chat fino all’anteprima. Piccolo usa il trascinamento nativo, senza simulare ⌘V o Invio. I file già entro il limite possono passare direttamente dal Finder. Con ⌥ puoi saltare Piccolo.
 
-Su entrambi i sistemi il rilascio nel riquadro viola sostituisce gli appunti e tenta una sola volta di incollare nella finestra di Discord. Piccolo confronta la finestra e il titolo, non conosce l’identificativo della chat. Due chat con lo stesso titolo possono quindi risultare indistinguibili. La selezione manuale si limita a copiare i file. Piccolo non preme mai Invio.
+Se la finestra cambia o manca l’anteprima, trascina il risultato dalla zona centrale di Piccolo alla chat. Puoi anche usare **Mostra nel Finder** e trascinare i file selezionati. Verifica sempre chat e allegati prima di inviare. Piccolo riconosce la finestra, non l’identificativo della chat. La selezione manuale con **Scegli** copia anche i file negli appunti.
 
 ## Sviluppo
 
