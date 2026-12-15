@@ -1,8 +1,8 @@
 #!/bin/bash
-# Piccolo 1.3.1 — installazione locale per macOS, senza privilegi di amministratore.
+# Piccolo 1.3.2 — installazione locale per macOS, senza privilegi di amministratore.
 set -euo pipefail
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
-revision=8557dfadf793199908b7e41c5d57e647c9807753
+revision=cc9be6b5aca1f9c47e4cdd139f8747e52df964f8
 work=$(mktemp -d "${TMPDIR:-/tmp}/piccolo.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 fail() { printf '\nPiccolo: %s\n' "$1" >&2; exit 1; }
@@ -25,17 +25,17 @@ curl --proto '=https' --proto-redir '=https' -fsSL --retry 2 --max-time 180 \
     "https://codeload.github.com/simiriva95/piccolo/zip/$revision" -o source.zip ||
     fail 'Download non riuscito. Controlla la connessione e riprova.'
 mkdir mac
-for file in Compress.swift DiscordDrop.swift DiscordPaste.swift Startup.swift main.swift Watcher.swift build.sh; do
+for file in Compress.swift DiscordDrop.swift DiscordTransfer.swift Startup.swift main.swift Watcher.swift build.sh; do
     unzip -p source.zip "piccolo-$revision/mac/$file" > "mac/$file" || fail 'Archivio incompleto.'
 done
 shasum -a 256 -c - > /dev/null <<'HASHES' || fail 'Il codice scaricato non corrisponde alla versione prevista. Installazione interrotta.'
 1d792e35d9b083f25da2ce73c30f915b2dc72e2a09e2a13b2d7b35bc2f3bda16  mac/Compress.swift
-3497c57f139837054e2eaa4f6da7c6d13a3c25c393cbee34470a300214620439  mac/DiscordDrop.swift
-e67ab016c45b634eabf972b25db1c91ff0b3ec056ade9158fc3f085af3bb9f3f  mac/DiscordPaste.swift
+25118ce57ff0479c1b1777ad6d47cf6904a30cfd7c77ce869bd545fe84bd0fe1  mac/DiscordDrop.swift
+a84dd41e3304e1a3497f08284e50302794d33d771097fa04ad408909c970143d  mac/DiscordTransfer.swift
 6294d7e8c708f04504845d60281507406494e04e4e8b78f36ed8bf53e8fbaefe  mac/Startup.swift
-a89999842c3749acb46151fd421b9b259a53e74fe486865bba720302b9559434  mac/main.swift
+4981209b6f82a5966b316e01db5f507325c5daa5bc533f9b068d0b3d3c08c100  mac/main.swift
 4a7265aa36c16e78b30578904b134eaefd05505f6eec6cd07be6f13d21bee70d  mac/Watcher.swift
-faa3a2efbea52256d29f8b92e52db4754e96fca8cdcd3d6266a778c426a6c677  mac/build.sh
+c65920cb56d9ab5a3ae75f21289e0bbb84881c1d075cd5535c9ef256c9f39d51  mac/build.sh
 HASHES
 echo 'Creo Piccolo sul tuo Mac. Potrebbero servire alcuni minuti…'
 if ! /bin/sh mac/build.sh > build.log 2>&1; then
